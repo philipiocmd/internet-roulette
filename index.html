@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1210"><title>Internet Roulette</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1210;--panel:#151e1a;--panel2:#1b2822;--line:#2b3b33;--text:#edf5ef;--muted:#9aaca1;--green:#65d99a;--green2:#2da66b;--red:#ff7373;--yellow:#f4c96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 10% -10%,#1b3829 0,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px}button:hover{border-color:var(--green);transform:translateY(-1px)}button.primary{background:var(--green2);border-color:var(--green2);color:#06140c;font-weight:750}button.ghost{background:transparent}button.danger{color:#ff9b9b}
+input,select,textarea{width:100%;background:#0e1712;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1180px;margin:auto;padding:26px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:20px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#74e3a5,#208d59);display:grid;place-items:center;color:#06140c;font-weight:900}.nav{display:flex;gap:8px;flex-wrap:wrap}.hero{padding:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#1a2b22,#121a16);margin-bottom:22px}.eyebrow{color:var(--green);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:11px}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:9px 0}.hero p{color:var(--muted);max-width:720px;margin:0}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar>*{flex:1;min-width:150px}.toolbar button{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.card h3{margin:0 0 5px}.muted{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;border:1px solid var(--line);background:#101a14;color:#b7d7c3;border-radius:99px;padding:3px 9px;font-size:11px}.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.stack{display:grid;gap:12px}.stat{font-size:28px;font-weight:850;color:var(--green)}.pad{min-height:76px;display:grid;place-items:center;font-size:24px;font-weight:800}.section{margin:26px 0}.section h2{margin-bottom:12px}.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.footer{margin:35px 0 10px;color:var(--muted);font-size:12px;text-align:center}.notice{padding:12px 14px;border-radius:10px;background:#17291e;border:1px solid #315b40;color:#bde8ca}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pillbar{display:flex;gap:7px;flex-wrap:wrap}.active{border-color:var(--green)!important;color:var(--green)!important}@media(max-width:650px){.wrap{padding:16px}.top{align-items:flex-start;flex-direction:column}.two{grid-template-columns:1fr}.hero{padding:22px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><div class="logo">IR</div>Internet Roulette</div><nav class="nav"><a href="#" onclick="location.reload();return false">Home</a><a href="#about">About</a></nav></header>
+
+<section class="hero"><div class="eyebrow">A little internet adventure</div><h1>Internet Roulette</h1><p>Discover interesting corners of the web. Spin for a random site, filter by category, save favourites and keep track of where you've been.</p></section>
+<div class="card stack" style="text-align:center;padding:30px"><div class="eyebrow">Your next destination</div><div id="result" style="font-size:clamp(25px,4vw,38px);font-weight:850;margin:8px">Ready to explore?</div><p id="desc" class="muted">Every spin is a new discovery.</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="primary" id="spin" style="font-size:18px;padding:14px 25px">🎲 Spin the wheel</button><button id="visit">Open website ↗</button></div><span class="tag" id="catlabel">All categories</span></div>
+<div class="toolbar"><input id="search" placeholder="Search discoveries…"><select id="category"><option value="all">All categories</option><option>Games</option><option>Creative</option><option>Learning</option><option>Tools</option><option>Oddities</option></select><button id="showFav">☆ Favourites</button></div>
+<div class="two"><section><h2>Explore sites</h2><div id="sites" class="stack"></div></section><section><h2>Spin history</h2><div class="card" id="history"><span class="muted">Your recent discoveries will appear here.</span></div><h2 class="section">Your favourites</h2><div class="card" id="favourites"><span class="muted">Save a site with ☆.</span></div></section></div>
+
+<footer class="footer" id="about">Made for the browser · Your data stays on this device unless you export or share it.</footer>
+</div><script>
+const data=[
+['Neal.fun','https://neal.fun','Oddities','A collection of playful interactive experiments.'],['GeoGuessr','https://www.geoguessr.com','Games','Explore the world through location guessing.'],['The Useless Web','https://theuselessweb.com','Oddities','A button that sends you somewhere unexpected.'],['Radio Garden','https://radio.garden','Creative','Listen to radio stations around the world.'],['Quick, Draw!','https://quickdraw.withgoogle.com','Games','A drawing game powered by pattern recognition.'],['Chrome Music Lab','https://musiclab.chromeexperiments.com','Creative','Experiment with music in your browser.'],['NASA Eyes','https://eyes.nasa.gov','Learning','Explore planets, missions and the universe.'],['WindowSwap','https://www.window-swap.com','Oddities','Look through windows around the world.'],['Internet Archive','https://archive.org','Learning','Explore a huge digital library.'],['Photopea','https://www.photopea.com','Tools','A browser-based image editor.'],['Excalidraw','https://excalidraw.com','Tools','A simple collaborative drawing canvas.'],['A Soft Murmur','https://asoftmurmur.com','Creative','Mix ambient background sounds.'],['2048','https://play2048.co','Games','A simple number-merging puzzle.'],['Skribbl','https://skribbl.io','Games','A multiplayer drawing and guessing game.'],['Wikipedia Random','https://en.wikipedia.org/wiki/Special:Random','Learning','Jump to a random encyclopedia article.']
+]
+['Akinator','https://akinator.com','Games','Think of a character and see if the genie can guess who it is.'],
+['Little Alchemy 2','https://littlealchemy2.com','Games','Combine elements to discover hundreds of new items.'],
+['Wordle','https://www.nytimes.com/games/wordle/index.html','Games','Guess the five-letter word in six attempts.'],
+['Chess.com','https://www.chess.com','Games','Play chess online against people or computers.'],
+['Lichess','https://lichess.org','Games','Free online chess with puzzles and tournaments.'],
+['Slither.io','https://slither.io','Games','Control a snake and grow by collecting glowing orbs.'],
+['Agar.io','https://agar.io','Games','Grow your cell by consuming smaller cells.'],
+['Cookie Clicker','https://orteil.dashnet.org/cookieclicker/','Games','Build a giant cookie empire by clicking and upgrading.'],
+['Idle Breakout','https://www.coolmathgames.com/0-idle-breakout','Games','Break bricks and upgrade bouncing balls in an idle game.'],
+['Hex FRVR','https://hex.frvr.com','Games','Fit colourful shapes into a hexagonal puzzle board.'],
+['Daily Crossword','https://www.boatloadpuzzles.com/playcrossword','Games','Solve a daily crossword puzzle in your browser.'],
+['Jigsaw Explorer','https://www.jigsawexplorer.com','Games','Complete online jigsaw puzzles with different difficulties.'],
+['Chess Puzzle','https://www.chesspuzzles.com','Games','Practise chess tactics and solve challenging positions.'],
+['Geotastic','https://geotastic.net','Games','Guess locations around the world using street imagery.'],
+['Sporcle','https://www.sporcle.com','Games','Test your knowledge with thousands of trivia quizzes.'],
+['Seterra','https://www.geoguessr.com/seterra','Learning','Learn geography by identifying countries, capitals and landmarks.'],
+['Flagle','https://www.flagle.io','Games','Identify a country from gradually revealed parts of its flag.'],
+['Globle','https://globle-game.com','Games','Find the mystery country using geographical hints.'],
+['Worldle','https://worldle.teuteuf.fr','Games','Guess countries from their geographical silhouettes.'],
+['Travle','https://travle.earth','Games','Find a route between two countries using neighbouring nations.'],
+['Ncase','https://ncase.me','Oddities','Explore interactive experiments about science and human behaviour.'],
+['The Password Game','https://neal.fun/password-game/','Games','Create a password that must satisfy increasingly unusual rules.'],
+['Infinite Craft','https://neal.fun/infinite-craft/','Games','Combine words and ideas to discover unexpected creations.'],
+['Spend Bill Gates Money','https://neal.fun/spend/','Oddities','Explore what it would be like to spend an enormous fortune.'],
+['Asteroid Launcher','https://neal.fun/asteroid-launcher/','Oddities','Explore a simulation of asteroid impacts around the world.'],
+['The Deep Sea','https://neal.fun/deep-sea/','Learning','Explore the ocean depths and discover marine creatures.'],
+['Earth Nullschool','https://earth.nullschool.net','Learning','Visualise global wind, weather and ocean patterns.'],
+['Flightradar24','https://www.flightradar24.com','Tools','Track aircraft movements around the world.'],
+['MarineTraffic','https://www.marinetraffic.com','Tools','Explore ship movements and maritime traffic worldwide.'],
+['Radiooooo','https://radiooooo.com','Creative','Discover music from different countries and decades.'],
+['Incredibox','https://www.incredibox.com','Creative','Create music by combining animated beatbox characters.'],
+['BeepBox','https://www.beepbox.co','Creative','Compose electronic music using a simple online sequencer.'],
+['JummBox','https://jummb.us','Creative','Create detailed chiptune music with an online tracker.'],
+['Soundation','https://soundation.com','Creative','Produce music using an online digital audio workstation.'],
+['BandLab','https://www.bandlab.com','Creative','Record, produce and collaborate on music projects.'],
+['Audiotool','https://www.audiotool.com','Creative','Build music using virtual instruments and audio effects.'],
+['Patatap','https://patatap.com','Creative','Create colourful animations and sounds using your keyboard.'],
+['Silk','https://weavesilk.com','Creative','Draw glowing symmetrical patterns with your mouse.'],
+['This Is Sand','https://thisissand.com','Creative','Create layered sand art using flowing coloured particles.'],
+['Quickposes','https://quickposes.com','Creative','Practise drawing using timed reference poses.'],
+['Sketchpad','https://sketch.io/sketchpad/','Creative','Draw and paint using an online digital canvas.'],
+['Kleki','https://kleki.com','Creative','Create digital paintings using a lightweight browser editor.'],
+['Aggie.io','https://aggie.io','Creative','Draw and paint together with other people online.'],
+['Pixilart','https://www.pixilart.com','Creative','Create pixel art, animations and sprites.'],
+['Piskel','https://www.piskelapp.com','Creative','Create animated pixel-art sprites directly in your browser.'],
+['Coolors','https://coolors.co','Tools','Generate colour palettes for websites and creative projects.'],
+['Google Fonts','https://fonts.google.com','Tools','Browse and preview hundreds of free fonts.'],
+['Fontjoy','https://fontjoy.com','Tools','Generate font combinations for your designs.'],
+['Remove.bg','https://www.remove.bg','Tools','Automatically remove image backgrounds.'],
+['TinyPNG','https://tinypng.com','Tools','Compress images to reduce their file sizes.'],
+['Squoosh','https://squoosh.app','Tools','Optimise images and compare different compression formats.'],
+['SVG Repo','https://www.svgrepo.com','Tools','Browse a huge collection of SVG icons and illustrations.'],
+['Haikei','https://haikei.app','Tools','Generate decorative SVG backgrounds and shapes.'],
+['Shots','https://shots.so','Tools','Create attractive mockups of screenshots and devices.'],
+['Carbon','https://carbon.now.sh','Tools','Create beautiful images of your source code.'],
+['Ray.so','https://ray.so','Tools','Turn code snippets into polished images.'],
+['JSON Crack','https://jsoncrack.com','Tools','Visualise JSON, YAML and other structured data.'],
+['Regex101','https://regex101.com','Tools','Build, test and understand regular expressions.'],
+['CyberChef','https://gchq.github.io/CyberChef/','Tools','Transform and analyse data using a collection of browser-based operations.'],
+['Excalidraw Libraries','https://libraries.excalidraw.com','Creative','Browse reusable illustrations for Excalidraw drawings.'],
+['Markmap','https://markmap.js.org','Tools','Turn Markdown notes into interactive mind maps.'],
+['Mermaid Live','https://mermaid.live','Tools','Create flowcharts and diagrams using text descriptions.'],
+['CodePen','https://codepen.io','Creative','Experiment with HTML, CSS and JavaScript projects.'],
+['JSFiddle','https://jsfiddle.net','Tools','Test and share small HTML, CSS and JavaScript examples.'],
+['StackBlitz','https://stackblitz.com','Tools','Build and run web development projects in your browser.'],
+['Replit','https://replit.com','Tools','Write, run and share code in an online development environment.'],
+['GitHub','https://github.com','Tools','Explore open-source projects and share your own code.'],
+['Can I Use','https://caniuse.com','Learning','Check browser support for modern web technologies.'],
+['MDN Web Docs','https://developer.mozilla.org','Learning','Learn about HTML, CSS, JavaScript and web development.'],
+['W3Schools','https://www.w3schools.com','Learning','Learn programming and web development through tutorials.'],
+['Brilliant','https://brilliant.org','Learning','Learn mathematics, science and computing through interactive lessons.'],
+['Desmos','https://www.desmos.com/calculator','Learning','Explore mathematics using an interactive graphing calculator.'],
+['GeoGebra','https://www.geogebra.org','Learning','Explore geometry, algebra and mathematics interactively.'],
+['PhET Simulations','https://phet.colorado.edu','Learning','Experiment with interactive science and mathematics simulations.'],
+['Periodic Videos','https://www.periodicvideos.com','Learning','Explore the elements through educational chemistry videos.'],
+['The Scale of the Universe','https://htwins.net/scale2/','Learning','Explore the enormous range of sizes in the universe.'],
+['Radio Garden Explore','https://radio.garden/visit','Oddities','Spin a globe and discover radio stations from different places.'],
+['WindowSwap Views','https://www.window-swap.com','Oddities','Discover relaxing views submitted by people around the world.'],
+['Pointer Pointer','https://pointerpointer.com','Oddities','A strange website that finds photographs pointing at your cursor.'],
+['Zoomquilt','https://zoomquilt.org','Oddities','Experience an endlessly zooming surreal artwork.'],
+['Long Doge Challenge','https://longdogechallenge.com','Oddities','Scroll through an unusually long animated Doge.'],
+['Koalas to the Max','https://koalastothemax.com','Oddities','Reveal a hidden picture by splitting circles with your cursor.'],
+['Bored Button','https://www.boredbutton.com','Oddities','Discover random games and activities whenever you are bored.'],
+['The Nicest Place on the Internet','https://thenicestplace.net','Oddities','Watch short clips of people sharing friendly gestures.'],
+['Cat Bounce','https://cat-bounce.com','Oddities','Play with a screen full of bouncing animated cats.'],
+['Falling Falling','https://fallingfalling.com','Oddities','Experience a strange endless falling visual experiment.'],
+['Hacker Typer','https://hackertyper.net','Oddities','Pretend to type cinematic computer code with random keyboard presses.'],
+['Windows 93','https://www.windows93.net','Oddities','Explore a surreal fictional operating system filled with surprises.'],
+['Pointer Pointer Archive','https://pointerpointer.com','Oddities','Explore a quirky collection of cursor-pointing photographs.'],
+['Find the Invisible Cow','https://findtheinvisiblecow.com','Games','Find an invisible cow using audio clues from your cursor position.'],
+['Draw a Stickman','https://www.drawastickman.com','Games','Draw a stick figure and guide it through an interactive adventure.'],
+['Chrome Dino','https://chromedino.com','Games','Play the familiar dinosaur running game in your browser.'],
+['Tetris','https://tetris.com/play-tetris','Games','Play the classic falling-block puzzle game.'],
+['Pac-Man','https://www.google.com/logos/2010/pacman10-i.html','Games','Play a browser version of the classic Pac-Man arcade game.'],
+['Wordwall','https://wordwall.net','Learning','Play and create interactive educational games.'],
+['Quizlet','https://quizlet.com','Learning','Study vocabulary and subjects using flashcards and quizzes.'],
+['AnkiWeb','https://ankiweb.net','Learning','Review flashcards using spaced repetition.'],
+['OpenStreetMap','https://www.openstreetmap.org','Tools','Explore a detailed collaborative map of the world.'],
+['WolframAlpha','https://www.wolframalpha.com','Learning','Get computational answers to maths, science and knowledge questions.'],
+['Project Gutenberg','https://www.gutenberg.org','Learning','Read thousands of free public-domain books.'],
+['Radiooooo Map','https://radiooooo.com','Oddities','Travel through musical history by selecting a place and decade.'],
+['Internet Live Stats','https://www.internetlivestats.com','Oddities','Watch live estimates of internet activity around the world.'],
+['The True Size Of','https://www.thetruesize.com','Learning','Compare the actual sizes of countries on a world map.'],
+['MapCrunch','https://www.mapcrunch.com','Oddities','Jump to a random street-view location around the world.'],
+['Window Seat','https://window-swap.com','Oddities','Take a virtual look outside someone else’s window.']
+;
+let history=JSON.parse(localStorage.getItem('ir_history')||'[]'),favs=JSON.parse(localStorage.getItem('ir_favs')||'[]'),current=null,filtered=[];
+function safe(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function filteredSites(){let q=search.value.toLowerCase(),c=category.value;return data.filter(x=>(c==='all'||x[2]===c)&&x.slice(0,4).join(' ').toLowerCase().includes(q)&&(!showFavOnly||favs.includes(x[0])))}
+let showFavOnly=false;
+function render(){filtered=filteredSites();sites.innerHTML=filtered.map(x=>`<div class="card row between"><div><b>${safe(x[0])}</b><div class="muted small">${safe(x[2])} · ${safe(x[3])}</div><a class="small" href="${x[1]}" target="_blank" rel="noopener">Open site ↗</a></div><button onclick="toggleFav('${safe(x[0])}')">${favs.includes(x[0])?'★':'☆'}</button></div>`).join('')||'<div class="empty">No sites found.</div>';historyBox();favBox()}
+function pick(){let pool=filteredSites();if(!pool.length)return alert('No sites match these filters.');let options=pool.filter(x=>!current||x[0]!==current[0]);current=(options.length?options:pool)[Math.floor(Math.random()*(options.length||pool.length))];result.textContent=current[0];desc.textContent=current[3];catlabel.textContent=current[2];history.unshift(current[0]);history=[...new Set(history)].slice(0,12);localStorage.setItem('ir_history',JSON.stringify(history));historyBox()}
+function historyBox(){historyEl=document.getElementById('history');historyEl.innerHTML=history.length?history.map(n=>`<div style="padding:5px 0"><a href="${(data.find(x=>x[0]===n)||[])[1]||'#'}" target="_blank">${safe(n)} ↗</a></div>`).join(''):'<span class="muted">Your recent discoveries will appear here.</span>'}
+function favBox(){favourites.innerHTML=favs.length?favs.map(n=>`<div style="padding:5px 0">${safe(n)}</div>`).join(''):'<span class="muted">Save a site with ☆.</span>'}
+function toggleFav(n){favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];localStorage.setItem('ir_favs',JSON.stringify(favs));render()}
+spin.onclick=pick;visit.onclick=()=>{if(current)window.open(current[1],'_blank','noopener')};search.oninput=render;category.onchange=render;showFav.onclick=()=>{showFavOnly=!showFavOnly;showFav.classList.toggle('active',showFavOnly);render()};render();
+</script></body></html>
